@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>BMI Calculator</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+        <style>
+            html,body { font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+        </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-violet-500 via-fuchsia-500 to-pink-500 flex items-center justify-center p-6 text-white">
+
+    <div class="backdrop-blur-sm bg-gray-900/60 rounded-3xl shadow-2xl max-w-md w-full p-8 border border-white/20">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-2xl font-extrabold">โปรแกรมคำนวณ BMI</h2>
+                <p class="text-sm text-white/80 mt-1">กรอกข้อมูลแล้วกดคำนวณเพื่อดูผลทันที</p>
+            </div>
+            <div class="text-sm text-gray-600 font-medium">v1.1</div>
+        </div>
+
+        <form id="bmi-form" class="space-y-4" aria-labelledby="form-heading">
+            <label id="form-heading" class="sr-only">แบบฟอร์มคำนวณ BMI</label>
+
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 1.657-1.343 3-3 3S6 12.657 6 11s1.343-3 3-3 3 1.343 3 3z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21v-2a4 4 0 00-4-4H9a4 4 0 00-4 4v2"></path></svg>
+                </div>
+                <input id="weight" name="weight" type="number" step="0.1" min="1" max="500" inputmode="decimal" aria-label="น้ำหนักเป็นกิโลกรัม" required placeholder="น้ำหนัก (kg)" class="w-full pl-12 px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white text-gray-900 placeholder-gray-400" />
+            </div>
+
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-5 h-5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 1.343-3 3v6h6v-6c0-1.657-1.343-3-3-3z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v4"></path></svg>
+                </div>
+                <input id="height" name="height" type="number" step="0.1" min="30" max="300" inputmode="decimal" aria-label="ส่วนสูงเป็นเซนติเมตร" required placeholder="ส่วนสูง (cm)" class="w-full pl-12 px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white text-gray-900 placeholder-gray-400" />
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-700 hover:to-fuchsia-700 text-white font-semibold rounded-lg shadow-lg transform active:scale-95 transition motion-reduce:transition-none focus:outline-none focus:ring-4 focus:ring-indigo-200">คำนวณ</button>
+                <button type="button" id="clear-btn" class="px-4 py-3 bg-white text-gray-900 border border-gray-200 rounded-lg text-sm hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200">ล้าง</button>
+            </div>
+        </form>
+
+        <div id="result" class="mt-6 p-4 rounded-xl bg-gray-800/70 border border-gray-700 shadow-sm opacity-0 translate-y-2 pointer-events-none transition ease-out duration-300 motion-reduce:transition-none" role="status" aria-live="polite">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 id="bmi-text" class="text-xl font-bold"></h3>
+                    <p id="category-text" class="text-sm text-white/90 mt-1"></p>
+                </div>
+                <div id="category-badge" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold text-white"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function getCategory(bmi) {
+            if (bmi < 18.5) return "น้ำหนักน้อย";
+            if (bmi < 23) return "ปกติ";
+            if (bmi < 25) return "น้ำหนักเกิน";
+            if (bmi < 30) return "อ้วนระดับ 1";
+            return "อ้วนระดับ 2";
+        }
+
+        function badgeClasses(category) {
+            // return { bgClass, textClass }
+            if (category === 'น้ำหนักน้อย') return {bg: 'bg-blue-500', text: 'text-white'};
+            if (category === 'ปกติ') return {bg: 'bg-emerald-500', text: 'text-white'};
+            if (category === 'น้ำหนักเกิน') return {bg: 'bg-yellow-300', text: 'text-black'};
+            if (category === 'อ้วนระดับ 1') return {bg: 'bg-orange-500', text: 'text-white'};
+            return {bg: 'bg-red-600', text: 'text-white'};
+        }
+
+        const form = document.getElementById('bmi-form');
+        const clearBtn = document.getElementById('clear-btn');
+
+        function hideResult() {
+            const result = document.getElementById('result');
+            result.classList.add('opacity-0','translate-y-2','pointer-events-none');
+            result.classList.remove('opacity-100','translate-y-0');
+        }
+
+        function showResult() {
+            const result = document.getElementById('result');
+            // ensure visible for screen-readers
+            result.classList.remove('pointer-events-none');
+            setTimeout(() => {
+                result.classList.remove('opacity-0','translate-y-2');
+                result.classList.add('opacity-100','translate-y-0');
+            }, 10);
+        }
+
+        clearBtn.addEventListener('click', function() {
+            form.reset();
+            hideResult();
+            // return focus to first input
+            document.getElementById('weight').focus();
+        });
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const weight = parseFloat(document.getElementById('weight').value);
+            const heightCm = parseFloat(document.getElementById('height').value);
+            if (!weight || !heightCm) return;
+            const height = heightCm / 100;
+            const bmi = weight / (height * height);
+            const rounded = Math.round(bmi * 100) / 100;
+
+            const category = getCategory(bmi);
+            document.getElementById('bmi-text').textContent = `BMI: ${rounded}`;
+            document.getElementById('category-text').textContent = category;
+
+            const badge = document.getElementById('category-badge');
+            const classes = badgeClasses(category);
+            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${classes.bg} ${classes.text}`;
+            badge.textContent = category;
+
+            showResult();
+        });
+    </script>
+
+</body>
+</html>
